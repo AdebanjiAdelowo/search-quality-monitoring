@@ -1,0 +1,33 @@
+[project]
+name = "search-quality-monitoring"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = ["numpy>=2,<3", "scipy>=1.15,<2", "pyarrow>=19,<26", "duckdb>=1.2,<2", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "streamlit>=1.43,<2"]
+
+[project.optional-dependencies]
+spark = ["pyspark==3.5.8"]
+# Match the Airflow 3.2.2 Python 3.11 constraints for its API and ORM.
+airflow = [
+    "apache-airflow==3.2.2",
+    "fastapi==0.136.1",
+    "starlette==1.1.0",
+    "cadwyn==6.2.2",
+    "svcs==25.1.0",
+    "pydantic==2.13.4",
+    "sqlalchemy==2.0.49",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "httpx>=0.28,<1"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+
+# PySpark publishes an sdist. Resolve its runtime metadata without fetching the archive.
+[[tool.uv.dependency-metadata]]
+name = "pyspark"
+version = "3.5.8"
+requires-dist = ["py4j==0.10.9.7"]
