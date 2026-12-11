@@ -1,0 +1,27 @@
+name: search-quality-monitoring
+x-app: &app
+  image: search-quality-monitoring:local
+  build: .
+  volumes:
+    - ${SQM_HOST_DATA:-./data}:/data
+services:
+  airflow:
+    <<: *app
+    command: airflow standalone
+    ports:
+      - "127.0.0.1:${SQM_AIRFLOW_PORT:-8080}:8080"
+    volumes:
+      - ${SQM_HOST_DATA:-./data}:/data
+      - metadata:/airflow
+  api:
+    <<: *app
+    command: uvicorn sqm.api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:${SQM_API_PORT:-8000}:8000"
+  dashboard:
+    <<: *app
+    command: streamlit run sqm/dashboard.py --server.address=0.0.0.0
+    ports:
+      - "127.0.0.1:${SQM_DASHBOARD_PORT:-8501}:8501"
+volumes:
+  metadata:
