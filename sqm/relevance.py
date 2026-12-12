@@ -5,6 +5,7 @@ import re
 from collections import Counter
 
 import duckdb
+import numpy as np
 
 GAINS = {"E": 3, "S": 2, "C": 1, "I": 0}
 LANGUAGE = {"us": "en", "es": "es", "jp": "ja"}
@@ -24,6 +25,21 @@ def ranking_metrics(labels, ideal, k):
         labels[:k].count(3) / exact if exact else None,
         dcg(labels) / ceiling if ceiling else None,
     )
+
+
+def paired_difference(records, metric, resamples=5000, seed=0):
+    """Candidate minus baseline over queries, with a percentile bootstrap interval."""
+    values = {
+        variant: [r[metric] for r in records if r["variant"] == variant]
+        for variant in ("overlap", "weighted")
+    }
+    pairs = zip(values["overlap"], values["weighted"], strict=True)
+    gaps = np.array([b - a for a, b in pairs if a is not None and b is not None])
+    if len(gaps) < 2:
+        return None
+    draws = np.random.default_rng(seed).integers(0, len(gaps), (resamples, len(gaps)))
+    lower, upper = np.quantile(gaps[draws].mean(axis=1), [0.025, 0.975])
+    return dict(mean=float(gaps.mean()), lower=float(lower), upper=float(upper), queries=len(gaps))
 
 
 def evaluate(examples, products, per_locale=60, k=10):
@@ -142,6 +158,7 @@ def evaluate(examples, products, per_locale=60, k=10):
         profile="catalogue_text" if products is not None else "training_query_text",
         k=k,
         rankings=summaries,
+        paired_difference={m: paired_difference(records, m) for m in ("recall", "ndcg")},
         catalogue_missing={
             attr: sum(not (r[i] or "").strip() for r in catalogue.values())
             for i, attr in enumerate(("title", "brand", "color"))

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 class Policy:
     max_ndcg_loss: float = 0.01
     min_recall: float = 0.30
-    min_conversion_gain: float = 0.0
+    min_conversion_gain: float = 0.005
     max_latency_increase_ms: float = 10.0
     max_error_increase: float = 0.01
     max_segment_loss: float = 0.02

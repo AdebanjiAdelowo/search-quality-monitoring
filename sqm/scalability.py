@@ -119,6 +119,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--worker", choices=["spark", "duckdb"])
     args = parser.parse_args()
     if args.worker:
@@ -142,12 +143,19 @@ def main():
             link = target / file.name
             if not link.exists():
                 link.hardlink_to(file)
-        runs = {e: measure(path, e, cfg) for e, path in engines.items()}
-        ok = all(row["status"] == 0 for row in runs.values())
-        match = ok and parity(runs["duckdb"]["metrics"], runs["spark"]["metrics"])
-        for row in runs.values():
-            row.pop("metrics", None)
-        results[str(size)] = {"engines": runs, "aggregation_parity": match}
+        repeats = []
+        match = True
+        for repeat in range(args.repeats):
+            order = list(engines) if repeat % 2 == 0 else list(reversed(engines))
+            runs = {engine: measure(engines[engine], engine, cfg) for engine in order}
+            ok = all(row["status"] == 0 for row in runs.values())
+            match = ok and parity(runs["duckdb"]["metrics"], runs["spark"]["metrics"])
+            for row in runs.values():
+                row.pop("metrics", None)
+            repeats.append({"order": order, "engines": runs, "aggregation_parity": match})
+            if not match:
+                break
+        results[str(size)] = {"repeats": repeats, "aggregation_parity": match}
         write_json(args.out, {"source": "synthetic", "config": cfg, "sizes": results})
         if not match:
             break

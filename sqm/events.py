@@ -48,7 +48,7 @@ def generate(day, count=1200, seed=41, degraded=False, *, shift=None, start=0):
     query_shift = degraded or shift == "query"
     catalogue_shift = degraded or shift == "catalogue"
     latency_shift = degraded or shift == "latency"
-    rng = random.Random(f"{seed}:{day}")
+    rng = random.Random(f"{seed}:{day}:{start}" if start else f"{seed}:{day}")
     rows = []
     for i in range(start, start + count):
         language = rng.choices(LANGUAGES, [5, 3, 2] if not query_shift else [2, 3, 5])[0]

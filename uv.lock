@@ -1760,6 +1760,7 @@ dependencies = [
     { name = "duckdb" },
     { name = "fastapi" },
     { name = "numpy" },
+    { name = "pandas" },
     { name = "pyarrow" },
     { name = "scipy" },
     { name = "streamlit" },
@@ -1783,6 +1784,7 @@ spark = [
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
+    { name = "psutil" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -1795,6 +1797,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "fastapi", marker = "extra == 'airflow'", specifier = "==0.136.1" },
     { name = "numpy", specifier = ">=2,<3" },
+    { name = "pandas", specifier = ">=2,<4" },
     { name = "pyarrow", specifier = ">=19,<26" },
     { name = "pydantic", marker = "extra == 'airflow'", specifier = "==2.13.4" },
     { name = "pyspark", marker = "extra == 'spark'", specifier = "==3.5.8" },
@@ -1810,6 +1813,7 @@ provides-extras = ["spark", "airflow"]
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "psutil", specifier = ">=5,<8" },
     { name = "pytest", specifier = ">=8,<10" },
     { name = "ruff", specifier = ">=0.11,<1" },
 ]

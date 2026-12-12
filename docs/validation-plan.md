@@ -8,3 +8,12 @@ Record this protocol before evaluating the held-out seeds. Run the fixed counts 
 - M6 requires preservation of the last good partition on invalid inputs, deterministic retry after replacement, late-arrival deduplication, and actual scheduler recovery on an isolated local volume.
 - M7 requires API results to match persisted data and visible dashboard values, with known positive, negative, guardrail and insufficient-evidence decisions covered.
 - M8 requires clean-environment tests, Compose smoke, reproducible evidence, license and Git hygiene review. Create a local release candidate only if critical gates pass.
+
+## Amendment 1, recorded before the runs it governs
+
+An audit of the first evidence set found that `generate` reused one attribute sequence for every 25,000-row chunk, so the larger scaling inputs repeated attribute values under new event IDs. The seed now includes the chunk offset. Output for a zero offset is unchanged, so daily reports are unaffected. The experiment and drift suites do not use this code path.
+
+- M5 is repeated with the corrected generator, three runs per engine and size, alternating engine order. All original limits and parity criteria apply to every run. The first result stays in Git history.
+- M6 runs on an isolated Compose project with its own volume and data directory. Publish one interval through the scheduler, add a truncated Parquet file, and reprocess the interval. While ingestion is failing, the clean partition and the report must keep their SHA-256 digests. After the file is removed, the scheduler's own retry must finish the run without a manual task restart. The report digest must match the first run, and event count and experiment assignments must not change.
+- M7 recomputes behavioral metrics from the clean Parquet file with pandas and compares every segment to the report within 1e-9. The API body must equal the persisted JSON. Each dashboard table must equal the report. Seven decision cases are required: positive, negative, sample-ratio mismatch, latency, segment harm, too few users, and a statistically significant gain below the practical threshold.
+- The default minimum conversion gain becomes 0.005, the value used in the M3 suite, so the shipped policy is the validated one.

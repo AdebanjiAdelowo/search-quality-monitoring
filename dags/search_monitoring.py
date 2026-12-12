@@ -1,5 +1,6 @@
 """Replayable daily UTC data interval, including scheduled backfills."""
 
+import os
 from datetime import timedelta
 
 import pendulum
@@ -20,7 +21,7 @@ def day():
     max_active_tasks=2,
     default_args={
         "retries": 2,
-        "retry_delay": timedelta(minutes=2),
+        "retry_delay": timedelta(seconds=int(os.getenv("SQM_RETRY_SECONDS", "120"))),
         "retry_exponential_backoff": True,
         "execution_timeout": timedelta(minutes=20),
     },
@@ -29,8 +30,6 @@ def day():
 def search_quality_monitoring():
     @task
     def ingest():
-        import os
-
         from sqm.pipeline import ingest_day, root_directory
 
         ingest_day(root_directory(), day(), os.getenv("SQM_ENGINE", "spark"))
