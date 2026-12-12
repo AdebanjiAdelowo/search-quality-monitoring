@@ -45,6 +45,9 @@ with offline:
         for metric in ("recall", "ndcg"):
             st.line_chart(frame.pivot(index="day", columns="variant", values=metric))
         st.dataframe(relevance["rankings"])
+        if relevance.get("paired_difference"):
+            st.caption("Weighted minus overlap per query, with 95% bootstrap intervals")
+            st.dataframe(pd.DataFrame(relevance["paired_difference"]).T)
         st.caption(f"Ranking profile · {relevance['profile']}")
         if relevance["catalogue_missing"] is not None:
             st.json(relevance["catalogue_missing"])
@@ -53,13 +56,37 @@ with offline:
     else:
         st.info("ESCI files are missing for this report.")
 with drift:
-    st.json(report["drift"])
+    detection = report["drift"]
+    if detection["status"] == "evaluated":
+        reference = detection["reference_days"]
+        st.caption(
+            f"Reference {reference[0]} to {reference[-1]} · "
+            "control limits and CUSUM track mean latency only"
+        )
+        raised = [name for name, flag in detection["alerts"].items() if flag]
+        if raised:
+            st.warning("Alerts raised by " + ", ".join(raised))
+        else:
+            st.success("No alerts raised")
+        st.dataframe(pd.DataFrame(detection["distributions"]).T)
+    else:
+        st.info("Drift checks need at least three earlier days.")
 with experiments:
     scenario = st.selectbox("Scenario", list(report["experiments"]))
     experiment = report["experiments"][scenario]
     decision = report["decisions"][scenario]
     st.subheader(f"{decision['recommendation']} · advisory simulation")
     st.caption(f"{experiment['description']} · SRM p = {experiment['srm_p']:.3g}")
+    if decision.get("blockers"):
+        st.error("Blocked by " + ", ".join(decision["blockers"]))
+    unmet = [name for name in decision["failed"] if name not in decision.get("blockers", [])]
+    if unmet:
+        st.info("Evidence not sufficient for " + ", ".join(unmet))
+    st.caption(
+        "GO needs the whole conversion interval above the practical threshold of "
+        f"{100 * report['policy']['min_conversion_gain']:.1f} points. "
+        "Excluding zero is not enough."
+    )
     st.dataframe(pd.DataFrame(experiment["metrics"]).T)
     st.dataframe(pd.DataFrame(experiment["segment_conversion"]).T)
-    st.json(decision["checks"])
+    st.dataframe(pd.Series(decision["checks"], name="passed").to_frame())
