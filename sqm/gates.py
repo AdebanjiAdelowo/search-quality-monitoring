@@ -60,10 +60,35 @@ def decide(relevance, experiment, integrity, policy=DEFAULT_POLICY):
         errors=errors is not None and errors <= policy.max_error_increase,
         segments=segment_ok,
     )
+    blockers = [name for name in ("integrity", "sample_ratio") if not checks[name]]
+    if checks["catalogue_evidence"]:
+        for name, denominator in (
+            ("offline_ndcg", "ndcg_queries"),
+            ("offline_recall", "recall_queries"),
+        ):
+            if candidate.get(denominator, 0) >= policy.min_relevance_queries and not checks[name]:
+                blockers.append(name)
+    if checks["experiment_size"] and checks["sample_ratio"]:
+        for name, metric, edge, threshold, sign in (
+            ("conversion", "conversion", "upper", policy.min_conversion_gain, -1),
+            ("latency", "latency_ms", "lower", policy.max_latency_increase_ms, 1),
+            ("errors", "error_rate", "lower", policy.max_error_increase, 1),
+        ):
+            bound = m[metric][edge]
+            if bound is not None and sign * (bound - threshold) > 0:
+                blockers.append(name)
+        if any(
+            row["adjusted_p"] is not None
+            and row["adjusted_p"] < policy.segment_alpha
+            and row["effect"] < -policy.max_segment_loss
+            for row in experiment["segment_conversion"].values()
+        ):
+            blockers.append("segments")
     return dict(
-        recommendation="GO" if all(checks.values()) else "NO-GO",
+        recommendation="NO-GO" if blockers else "GO" if all(checks.values()) else "INCONCLUSIVE",
         advisory=True,
         simulation_only=True,
         checks=checks,
+        blockers=blockers,
         failed=[name for name, passed in checks.items() if not passed],
     )

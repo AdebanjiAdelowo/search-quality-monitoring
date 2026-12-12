@@ -36,10 +36,10 @@ def spark_session():
     from pyspark.sql import SparkSession
 
     return (
-        SparkSession.builder.master("local[2]")
+        SparkSession.builder.master(f"local[{int(os.getenv('SQM_SPARK_WORKERS', '2'))}]")
         .appName("search-quality-monitoring")
-        .config("spark.driver.memory", "512m")
-        .config("spark.sql.shuffle.partitions", "2")
+        .config("spark.driver.memory", os.getenv("SQM_SPARK_MEMORY", "512m"))
+        .config("spark.sql.shuffle.partitions", os.getenv("SQM_SPARK_SHUFFLES", "2"))
         .config("spark.ui.enabled", "false")
         .config("spark.driver.host", "127.0.0.1")
         .config("spark.driver.bindAddress", "127.0.0.1")

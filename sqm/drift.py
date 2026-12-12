@@ -1,6 +1,7 @@
 """Fixed-support distribution comparisons and sequential latency detectors."""
 
 import numpy as np
+import pyarrow as pa
 import pyarrow.parquet as pq
 from scipy.spatial.distance import jensenshannon
 from scipy.stats import chi2_contingency, ks_2samp
@@ -20,11 +21,20 @@ def divergence(reference, current):
 
 def compare(reference, current):
     output = {}
+    reference, current = [
+        t.append_column("zero_result", pa.array(t["results"].to_numpy() == 0))
+        if "results" in t.column_names
+        else t
+        for t in (reference, current)
+    ]
     for field, categories in (
         ("language", LANGUAGES),
         ("category", CATEGORIES),
         ("missing_attribute", (False, True)),
+        ("zero_result", (False, True)),
     ):
+        if field not in reference.column_names or field not in current.column_names:
+            continue
         counts = [[t[field].to_pylist().count(k) for k in categories] for t in (reference, current)]
         observed = np.asarray(counts)
         observed = observed[:, observed.sum(axis=0) > 0]
@@ -38,7 +48,10 @@ def compare(reference, current):
     for field, bins in (
         ("latency_ms", [0, 80, 110, 150, 200, 300, np.inf]),
         ("query_terms", [0, 2, 4, 6, np.inf]),
+        ("ndcg", [0, 0.35, 0.50, 0.65, 0.80, 1.01]),
     ):
+        if field not in reference.column_names or field not in current.column_names:
+            continue
         a, b = [t[field].to_numpy() for t in (reference, current)]
         psi, js = divergence(np.histogram(a, bins)[0], np.histogram(b, bins)[0])
         output[field] = dict(psi=psi, js=js, p_value=float(ks_2samp(a, b).pvalue))
@@ -70,8 +83,6 @@ def monitor(root, day, window=7):
     paths = sorted(p for p in (root / "clean").glob("*.parquet") if p.stem < day)[-window:]
     if len(paths) < 3:
         return {"status": "insufficient_history", "reference_days": [p.stem for p in paths]}
-    import pyarrow as pa
-
     tables = [pq.read_table(path) for path in paths]
     reference = pa.concat_tables(tables)
     current = pq.read_table(root / "clean" / f"{day}.parquet")
@@ -94,8 +105,6 @@ def monitor(root, day, window=7):
 
 
 def benchmark(repeats=20, shift="compound"):
-    import pyarrow as pa
-
     if repeats < 1 or shift not in {"compound", "query", "catalogue", "latency"}:
         raise ValueError("Invalid benchmark scenario or repeat count")
     summary = {method: {"tp": 0, "fp": 0, "tn": 0, "fn": 0, "delays": []} for method in METHODS}

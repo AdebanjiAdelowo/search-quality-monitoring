@@ -1,0 +1,122 @@
+{
+  "config": {
+    "driver_memory": "768m",
+    "maximum_process_tree_rss_mib": 2600,
+    "maximum_size_seconds": 180,
+    "shuffles": 4,
+    "sizes": [
+      10000,
+      100000,
+      1000000
+    ],
+    "workers": 2
+  },
+  "sizes": {
+    "10000": {
+      "aggregation_parity": true,
+      "engines": {
+        "duckdb": {
+          "aggregation_seconds": 0.013898542005335912,
+          "events_per_second": 26268.560813372602,
+          "ingest_seconds": 0.3806832080008462,
+          "input_files": 1,
+          "output_partitions": 1,
+          "parquet_bytes": 708242,
+          "peak_tree_rss_mib": 197.765625,
+          "setup_seconds": 5.420006345957518e-07,
+          "source_partitions": null,
+          "startup_seconds": 8.300412446260452e-08,
+          "status": 0,
+          "unique_events": 10000,
+          "wall_seconds": 1.6944369999982882
+        },
+        "spark": {
+          "aggregation_seconds": 0.010139874997548759,
+          "events_per_second": 4368.2776182492,
+          "ingest_seconds": 2.289231792005012,
+          "input_files": 1,
+          "output_partitions": 1,
+          "parquet_bytes": 714962,
+          "peak_tree_rss_mib": 667.109375,
+          "setup_seconds": 12.713457917008782,
+          "source_partitions": 1,
+          "startup_seconds": 8.6484021669894,
+          "status": 0,
+          "unique_events": 10000,
+          "wall_seconds": 16.31783416599501
+        }
+      }
+    },
+    "100000": {
+      "aggregation_parity": true,
+      "engines": {
+        "duckdb": {
+          "aggregation_seconds": 0.02049554098630324,
+          "events_per_second": 291938.02148170274,
+          "ingest_seconds": 0.3425384589936584,
+          "input_files": 4,
+          "output_partitions": 1,
+          "parquet_bytes": 6927724,
+          "peak_tree_rss_mib": 276.265625,
+          "setup_seconds": 5.830079317092896e-07,
+          "source_partitions": null,
+          "startup_seconds": 1.2500095181167126e-07,
+          "status": 0,
+          "unique_events": 100000,
+          "wall_seconds": 1.2190012499922886
+        },
+        "spark": {
+          "aggregation_seconds": 0.02373245800845325,
+          "events_per_second": 29184.52562029037,
+          "ingest_seconds": 3.426473375002388,
+          "input_files": 4,
+          "output_partitions": 1,
+          "parquet_bytes": 6789556,
+          "peak_tree_rss_mib": 767.515625,
+          "setup_seconds": 4.614922749984544,
+          "source_partitions": 2,
+          "startup_seconds": 2.1391294169879984,
+          "status": 0,
+          "unique_events": 100000,
+          "wall_seconds": 9.302157624973916
+        }
+      }
+    },
+    "1000000": {
+      "aggregation_parity": true,
+      "engines": {
+        "duckdb": {
+          "aggregation_seconds": 0.08811620800406672,
+          "events_per_second": 1117935.48616464,
+          "ingest_seconds": 0.8945060000114609,
+          "input_files": 40,
+          "output_partitions": 1,
+          "parquet_bytes": 66530461,
+          "peak_tree_rss_mib": 630.578125,
+          "setup_seconds": 5.420006345957518e-07,
+          "source_partitions": null,
+          "startup_seconds": 1.2500095181167126e-07,
+          "status": 0,
+          "unique_events": 1000000,
+          "wall_seconds": 1.757603999983985
+        },
+        "spark": {
+          "aggregation_seconds": 0.17769862498971634,
+          "events_per_second": 105166.21908360539,
+          "ingest_seconds": 9.508756791998167,
+          "input_files": 40,
+          "output_partitions": 1,
+          "parquet_bytes": 66042092,
+          "peak_tree_rss_mib": 940.65625,
+          "setup_seconds": 4.987753292021807,
+          "source_partitions": 2,
+          "startup_seconds": 2.1433525840111542,
+          "status": 0,
+          "unique_events": 1000000,
+          "wall_seconds": 15.851865125005133
+        }
+      }
+    }
+  },
+  "source": "synthetic"
+}

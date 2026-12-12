@@ -108,7 +108,7 @@ def test_end_to_end_and_backfill(tmp_path, monkeypatch):
     assert report["behavioral_source"] == "synthetic"
     assert report["behavioral"][0]["impressions"] == 1200
     assert report["relevance"] is None
-    assert report["decisions"]["B"]["recommendation"] == "NO-GO"
+    assert report["decisions"]["B"]["recommendation"] == "INCONCLUSIVE"
     for i in range(2, 9):
         newest = run(tmp_path, f"2025-01-0{i}", inject=i == 8)
     assert newest["drift"]["alerts"]["cusum"]
@@ -136,4 +136,4 @@ def test_dashboard_smoke(tmp_path, monkeypatch):
     assert not app_test.exception
     app_test.selectbox[1].select("B").run()
     assert not app_test.exception
-    assert "NO-GO" in app_test.subheader[0].value
+    assert "INCONCLUSIVE" in app_test.subheader[0].value

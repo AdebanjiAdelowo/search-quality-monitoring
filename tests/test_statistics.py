@@ -24,17 +24,17 @@ def test_design_and_assignment():
 
 
 @pytest.mark.parametrize(
-    ("scenario", "failed"),
+    ("scenario", "failed", "expected"),
     [
-        ("A", "conversion"),
-        ("B", None),
-        ("C", "conversion"),
-        ("D", "sample_ratio"),
-        ("E", "latency"),
-        ("F", "segments"),
+        ("A", "conversion", "INCONCLUSIVE"),
+        ("B", None, "GO"),
+        ("C", "conversion", "NO-GO"),
+        ("D", "sample_ratio", "NO-GO"),
+        ("E", "latency", "NO-GO"),
+        ("F", "segments", "NO-GO"),
     ],
 )
-def test_scenarios(scenario, failed):
+def test_scenarios(scenario, failed, expected):
     relevance = {
         "profile": "catalogue_text",
         "rankings": [
@@ -52,11 +52,11 @@ def test_scenarios(scenario, failed):
     experiment = simulate(scenario)
     assert experiment["source"] == "synthetic"
     decision = decide(relevance, experiment, True)
+    assert decision["recommendation"] == expected
+    assert (failed in decision["blockers"]) == (expected == "NO-GO")
     if failed:
         assert failed in decision["failed"]
-        assert decision["recommendation"] == "NO-GO"
     else:
-        assert decision["recommendation"] == "GO"
         assert decide(relevance, experiment, False)["recommendation"] == "NO-GO"
 
 
