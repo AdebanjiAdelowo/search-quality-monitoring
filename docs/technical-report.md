@@ -28,63 +28,9 @@ Each review returns one of three outcomes. NO-GO means a blocking check failed: 
 
 The local Spark engine processes one bounded day on a single machine. Active Airflow runs are serialized and the CLI assumes exclusive writes for the same date and root. Downstream drift reports must be refreshed after historical corrections to their reference windows. The local Compose stack provides development orchestration and serving. It has no production authentication, high availability, online experiment assignment service or infrastructure deployment path.
 
-## Held-out validation
+## Validation evidence
 
-The [validation protocol](validation-plan.md) fixed the seeds, repeat counts and acceptance thresholds before these runs. Every preregistered check in the experiment, drift and scalability suites passed. All inputs are synthetic. Full results are in [`evidence/`](../evidence).
-
-### Experiment decisions
-
-Each scenario ran 1,000 times with 12,000 users. The policy required a conversion gain above 0.5 points, and the offline relevance inputs were fixed at passing values, so these rates are conditional on passing relevance checks.
-
-| Scenario | Rejection rate | Interval coverage | GO | NO-GO | INCONCLUSIVE |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| A: A/A | 5.9% | 94.1% | 3 | 153 | 844 |
-| B: Positive | 98.5% | 94.4% | 918 | 2 | 80 |
-| C: Negative | 99.9% | 94.4% | 0 | 1000 | 0 |
-| D: Sample-ratio mismatch | 5.2% | 94.8% | 0 | 1000 | 0 |
-| E: Latency regression | 98.7% | 96.3% | 0 | 1000 | 0 |
-| F: Segment degradation | 47.9% | 94.8% | 6 | 979 | 15 |
-
-The A/A rejection rate has a Wilson 95% interval of 4.6% to 7.5%. The largest absolute bias across scenarios was below 0.0003. Unsafe GO decisions peaked at 0.6% in scenario F, with a Wilson interval of 0.3% to 1.3%. The point estimate meets the 1% criterion, but the interval does not exclude a rate slightly above it. The 153 A/A runs marked NO-GO are cases whose upper conversion bound fell below the required gain, or that failed another blocking check.
-
-### Drift detection
-
-Each signal and amplitude used 60 seeded trajectories with seven reference windows, six stationary windows and six shifted windows of 350 events. Cells show the share of shifted windows flagged.
-
-| Signal | Amplitude | PSI | Jensen-Shannon | Corrected tests | Control limits | CUSUM |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Abrupt | 0.5 | 90.6% | 87.5% | 100.0% | 100.0% | 99.2% |
-| Abrupt | 1.0 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
-| Catalogue | 0.5 | 9.7% | 5.0% | 100.0% | 4.2% | 8.6% |
-| Catalogue | 1.0 | 99.7% | 99.7% | 100.0% | 4.2% | 8.6% |
-| Category | 0.5 | 5.8% | 5.6% | 99.4% | 4.2% | 8.6% |
-| Category | 1.0 | 100.0% | 100.0% | 100.0% | 4.2% | 8.6% |
-| Gradual | 0.5 | 23.1% | 21.1% | 67.2% | 75.0% | 73.6% |
-| Gradual | 1.0 | 66.4% | 66.1% | 86.7% | 92.8% | 86.7% |
-| Locale | 0.5 | 11.9% | 10.3% | 100.0% | 4.2% | 8.6% |
-| Locale | 1.0 | 100.0% | 100.0% | 100.0% | 4.2% | 8.6% |
-| Relevance | 0.5 | 100.0% | 100.0% | 100.0% | 4.2% | 8.6% |
-| Relevance | 1.0 | 100.0% | 100.0% | 100.0% | 4.2% | 8.6% |
-| Zero-result | 0.5 | 0.0% | 0.0% | 94.2% | 4.2% | 8.6% |
-| Zero-result | 1.0 | 66.4% | 56.7% | 100.0% | 4.2% | 8.6% |
-| Stationary false alerts | 0 | 0.0% | 0.0% | 1.1% | 3.8% | 5.1% |
-
-Control limits and CUSUM track mean latency only, so their alerts on other signals are incidental. PSI and Jensen-Shannon missed every half-strength zero-result shift and caught 66.4% and 56.7% of windows at full strength. The corrected tests were the most sensitive method overall, with the lowest recall on gradual latency changes. The shifts are simulated and independent across windows, so these rates do not transfer directly to seasonal or correlated traffic.
-
-### Engine scaling
-
-One cold run per engine and size used two workers. Spark had a 768 MiB driver heap. Both engines produced matching aggregates at every size.
-
-| Events | Engine | Wall time (s) | Ingest time (s) | Peak process-tree RSS (MiB) | Parquet (MB) |
-| ---: | --- | ---: | ---: | ---: | ---: |
-| 10,000 | DuckDB | 1.7 | 0.4 | 198 | 0.7 |
-| 10,000 | Spark | 16.3 | 2.3 | 667 | 0.7 |
-| 100,000 | DuckDB | 1.2 | 0.3 | 276 | 6.9 |
-| 100,000 | Spark | 9.3 | 3.4 | 768 | 6.8 |
-| 1,000,000 | DuckDB | 1.8 | 0.9 | 631 | 66.5 |
-| 1,000,000 | Spark | 15.9 | 9.5 | 941 | 66.0 |
-
-Single runs on a shared machine give indicative timings without variance estimates. DuckDB was faster at every tested size, and Spark's wall time includes session startup.
+Held-out results are reported separately for [experiments and drift](statistical_validation.md), [engine scaling](scalability.md) and [failure recovery](reliability.md). The [results summary](results.md) links each claim to its evidence file.
 
 ## Observed local results
 
@@ -117,7 +63,7 @@ uv run --no-sync python -m sqm.pipeline run 2025-01-01 --days 8 --degrade-final
 uv run --no-sync python -m sqm.pipeline benchmark
 ```
 
-The dated decision report is written under `data/reports/`. The simulation calibration report is written to `data/benchmarks/calibration.json`. The judgments-only scenario B passed the evaluated numerical checks and is INCONCLUSIVE under the current policy because the catalogue evidence was unavailable.
+The dated decision report is written under `data/reports/`. The simulation calibration report is written to `data/benchmarks/calibration.json`. The judgments-only scenario B passed the evaluated numerical checks and is INCONCLUSIVE because the catalogue evidence was unavailable.
 
 ### Catalogue-backed benchmark and decision
 
@@ -128,7 +74,7 @@ The official Parquet catalogue projection retained all 1,814,924 source rows and
 | Token overlap | 0.53727 | 0.70758 |
 | Weighted overlap | 0.52931 | 0.69365 |
 
-Scenario B received NO-GO because the candidate lost 0.01394 NDCG, exceeding the permitted 0.01000 loss. The other scenarios also failed at least one experiment check. The positive simulated conversion outcome did not change the relevance finding. These decisions are advisory outcomes for the simulated scenarios.
+Scenario B received NO-GO because the candidate lost 0.01394 NDCG, exceeding the permitted 0.01000 loss. The paired bootstrap 95% interval for the NDCG difference is -0.02634 to -0.00099 over 180 queries. The candidate is therefore worse on this sample, but the data do not establish that the loss exceeds 0.01. The policy blocks on the point estimate. The other scenarios also failed at least one experiment check. The positive simulated conversion outcome did not change the relevance finding. These decisions are advisory outcomes for the simulated scenarios.
 
 Generate the catalogue-backed report with `uv run --no-sync python scripts/project_esci.py`, followed by `uv run --no-sync python -m sqm.pipeline run 2025-01-08 --degrade-final`.
 

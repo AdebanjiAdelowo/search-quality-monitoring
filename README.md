@@ -2,6 +2,41 @@
 
 A CPU-only reference platform for daily search-quality monitoring and evidence-based release reviews. It combines lexical ranking against public Amazon ESCI relevance judgments with synthetic search impressions, controlled degradation scenarios, and simulated user-randomized experiments. All behavioral and experiment reports identify their source as synthetic. Deployment recommendations are advisory and simulation-only.
 
+![Drift view showing alerts raised for a simulated degradation](docs/images/drift.png)
+
+## Results
+
+| Question | Measured result |
+| --- | --- |
+| Does the experiment test hold its error rate? | 5.9% false positives over 1,000 A/A simulations (95% interval 4.6% to 7.5%) |
+| Does the release policy reject harmful changes? | At most 0.6% GO in any non-beneficial scenario (95% interval 0.3% to 1.3%) |
+| Does it approve a real gain? | 91.8% GO for a simulated 2.5-point lift with 12,000 users |
+| Do drift detectors stay quiet on stable data? | 0% to 5.1% false alerts by method, over 720 windows |
+| Is Spark faster on one machine? | No. DuckDB ingested one million events in 0.8 s and local Spark in 7.1 s |
+| Does a failed run recover? | Airflow retried a corrupted interval and reproduced a byte-identical report |
+
+Experiments, drift scenarios and events are simulated. See [results](docs/results.md) for evidence files and [limitations](docs/limitations.md) for what they do not show.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Events["Synthetic events"] --> Ingest["Spark or DuckDB ingestion"]
+    Ingest --> Clean["Validated daily Parquet"]
+    Clean --> Metrics["Behavior metrics"]
+    Clean --> Drift["Drift detection"]
+    ESCI["Amazon ESCI judgments"] --> Relevance["Relevance metrics"]
+    Sim["Simulated experiments"] --> Policy["Advisory release policy"]
+    Relevance --> Policy
+    Metrics --> Report["Daily JSON report"]
+    Drift --> Report
+    Policy --> Report
+    Report --> Serve["FastAPI and Streamlit"]
+    Airflow["Airflow"] -. schedules .-> Ingest
+```
+
+The [architecture notes](docs/architecture.md) show the full data flow.
+
 ## Quick start
 
 Requires Python 3.11 and uv. The lightweight path uses DuckDB and Arrow on a single machine.
@@ -61,7 +96,7 @@ docker compose config --quiet
 docker compose up --build
 ```
 
-On an ARM64 Docker engine, `sh scripts/container-smoke.sh` builds an isolated Compose stack on alternate localhost ports, triggers a Spark interval through the scheduler, checks the services and report, and stops the smoke services.
+On an ARM64 Docker engine, `sh scripts/container-smoke.sh` builds an isolated Compose stack on alternate localhost ports, triggers a Spark interval through the scheduler, checks the services and report, corrupts the interval to test scheduler recovery, and stops the smoke services.
 
 ## Metrics and review policy
 
@@ -73,7 +108,9 @@ On an ARM64 Docker engine, `sh scripts/container-smoke.sh` builds an isolated Co
 | Synthetic experiment | A/A, lift, loss, sample-ratio mismatch, latency regression and segment harm, with user-level effects and intervals |
 | Advisory release policy | Relevance, integrity, SRM, usable sample size, conversion interval, latency and error bounds, and a multiplicity-adjusted segment check |
 
-Override decision thresholds with `SQM_POLICY=/absolute/path/to/policy.json`. An example override is `{"min_conversion_gain": 0.005, "max_latency_increase_ms": 8}`. Reports retain the interpreted policy and the outcome of every check.
+Override decision thresholds with `SQM_POLICY=/absolute/path/to/policy.json`. The default requires the whole conversion interval to exceed a 0.5-point gain, so statistical significance alone does not produce GO. An example override is `{"min_conversion_gain": 0.01, "max_latency_increase_ms": 8}`. Each decision is GO, NO-GO or INCONCLUSIVE. Reports retain the policy, the outcome of every check and the checks that blocked a release.
+
+![Segment harm scenario blocked by the release policy](docs/images/experiments.png)
 
 ## Verification
 
@@ -83,6 +120,12 @@ uv run --no-sync ruff format --check .
 uv run --no-sync python -m pytest -q
 ```
 
-Tests do not require external data, GPU or outbound network. Install both extras to include Spark and DAG checks. See the [architecture](docs/architecture.md) and [technical report](docs/technical-report.md).
+Tests do not require external data, GPU or outbound network. Install both extras and set `JAVA_HOME` to include Spark and DAG checks.
+
+Reproduce the evidence files with the commands in [statistical validation](docs/statistical_validation.md), [scalability](docs/scalability.md) and [reliability](docs/reliability.md). Seeds and limits are in [`configs/validation.json`](configs/validation.json). The [technical report](docs/technical-report.md) describes the methods.
+
+## Data and licensing
+
+ESCI is published under Apache 2.0 and is downloaded by the user, not stored here. Dependency licenses are listed in [limitations](docs/limitations.md#licensing).
 
 Dataset reference by Reddy et al., *Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search*, 2022. [Paper](https://arxiv.org/abs/2206.06588)
