@@ -126,6 +126,8 @@ Reproduce the evidence files with the commands in [statistical validation](docs/
 
 ## Data and licensing
 
+Copyright 2026 Adebanji Adelowo. This project is licensed under the [Apache License 2.0](LICENSE).
+
 ESCI is published under Apache 2.0 and is downloaded by the user, not stored here. Dependency licenses are listed in [limitations](docs/limitations.md#licensing).
 
 Dataset reference by Reddy et al., *Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search*, 2022. [Paper](https://arxiv.org/abs/2206.06588)
