@@ -5,6 +5,9 @@ import streamlit as st
 
 from sqm.pipeline import root_directory
 
+SCIENTIFIC = {
+    name: st.column_config.NumberColumn(format="scientific") for name in ("p_value", "adjusted_p")
+}
 st.set_page_config(page_title="Search quality monitoring", layout="wide")
 st.title("Search quality monitoring")
 paths = sorted((root_directory() / "reports").glob("????-??-??.json"))
@@ -68,7 +71,7 @@ with drift:
             st.warning("Alerts raised by " + ", ".join(raised))
         else:
             st.success("No alerts raised")
-        st.dataframe(pd.DataFrame(detection["distributions"]).T)
+        st.dataframe(pd.DataFrame(detection["distributions"]).T, column_config=SCIENTIFIC)
     else:
         st.info("Drift checks need at least three earlier days.")
 with experiments:
@@ -87,6 +90,6 @@ with experiments:
         f"{100 * report['policy']['min_conversion_gain']:.1f} points. "
         "Excluding zero is not enough."
     )
-    st.dataframe(pd.DataFrame(experiment["metrics"]).T)
-    st.dataframe(pd.DataFrame(experiment["segment_conversion"]).T)
+    st.dataframe(pd.DataFrame(experiment["metrics"]).T, column_config=SCIENTIFIC)
+    st.dataframe(pd.DataFrame(experiment["segment_conversion"]).T, column_config=SCIENTIFIC)
     st.dataframe(pd.Series(decision["checks"], name="passed").to_frame())

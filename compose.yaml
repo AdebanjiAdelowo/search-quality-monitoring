@@ -8,6 +8,8 @@ services:
   airflow:
     <<: *app
     command: airflow standalone
+    environment:
+      SQM_RETRY_SECONDS: ${SQM_RETRY_SECONDS:-120}
     ports:
       - "127.0.0.1:${SQM_AIRFLOW_PORT:-8080}:8080"
     volumes:

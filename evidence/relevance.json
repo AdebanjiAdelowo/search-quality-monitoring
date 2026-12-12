@@ -1,0 +1,294 @@
+{
+  "catalogue_projection": {
+    "catalogue_missing": {
+      "brand": 264,
+      "color": 2124,
+      "title": 0
+    },
+    "catalogue_products": 5636,
+    "k": 10,
+    "paired_difference": {
+      "ndcg": {
+        "lower": -0.026340075571536073,
+        "mean": -0.013935765417690489,
+        "queries": 180,
+        "upper": -0.0009914569904318573
+      },
+      "recall": {
+        "lower": -0.019593706899841926,
+        "mean": -0.007960753502981035,
+        "queries": 180,
+        "upper": 0.0047102105877434505
+      }
+    },
+    "profile": "catalogue_text",
+    "rankings": [
+      {
+        "dimension": "overall",
+        "ndcg": 0.7075822980810796,
+        "ndcg_queries": 180,
+        "queries": 180,
+        "recall": 0.5372724522193993,
+        "recall_queries": 180,
+        "segment": "all",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.6370389572808146,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.5930905034332454,
+        "recall_queries": 60,
+        "segment": "en",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.7034981217325965,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.4792657391149644,
+        "recall_queries": 60,
+        "segment": "es",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.7822098152298278,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.5394611141099881,
+        "recall_queries": 60,
+        "segment": "ja",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.7043204859489762,
+        "ndcg_queries": 175,
+        "queries": 175,
+        "recall": 0.5327429738312625,
+        "recall_queries": 175,
+        "segment": "long",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.8217457227046998,
+        "ndcg_queries": 5,
+        "queries": 5,
+        "recall": 0.6958041958041958,
+        "recall_queries": 5,
+        "segment": "short",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "overall",
+        "ndcg": 0.6936465326633887,
+        "ndcg_queries": 180,
+        "queries": 180,
+        "recall": 0.5293116987164184,
+        "recall_queries": 180,
+        "segment": "all",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.623597546282786,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.5842310064487485,
+        "recall_queries": 60,
+        "segment": "en",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.691789787048289,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.463574294598308,
+        "recall_queries": 60,
+        "segment": "es",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.765552264659093,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.5401297951021985,
+        "recall_queries": 60,
+        "segment": "ja",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.6899865558050656,
+        "ndcg_queries": 175,
+        "queries": 175,
+        "recall": 0.5245547702281962,
+        "recall_queries": 175,
+        "segment": "long",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.8217457227046998,
+        "ndcg_queries": 5,
+        "queries": 5,
+        "recall": 0.6958041958041958,
+        "recall_queries": 5,
+        "segment": "short",
+        "variant": "weighted"
+      }
+    ],
+    "represented_products": 5636,
+    "source": "Amazon ESCI test judgments"
+  },
+  "judgments_only": {
+    "catalogue_missing": null,
+    "catalogue_products": 5636,
+    "k": 10,
+    "paired_difference": {
+      "ndcg": {
+        "lower": -0.0032816325033154267,
+        "mean": -0.0003517562458154769,
+        "queries": 180,
+        "upper": 0.002734922027976916
+      },
+      "recall": {
+        "lower": -0.0018858684888096655,
+        "mean": 0.001897299323769912,
+        "queries": 180,
+        "upper": 0.0061765262923351135
+      }
+    },
+    "profile": "training_query_text",
+    "rankings": [
+      {
+        "dimension": "overall",
+        "ndcg": 0.563656942268993,
+        "ndcg_queries": 180,
+        "queries": 180,
+        "recall": 0.37777255843836155,
+        "recall_queries": 180,
+        "segment": "all",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.5349135552845836,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.4921415226052323,
+        "recall_queries": 60,
+        "segment": "en",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.5285461751588071,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.26273277682570373,
+        "recall_queries": 60,
+        "segment": "es",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.6275110963635882,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.378443375884148,
+        "recall_queries": 60,
+        "segment": "ja",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.562615433612265,
+        "ndcg_queries": 175,
+        "queries": 175,
+        "recall": 0.38087641641838527,
+        "recall_queries": 175,
+        "segment": "long",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.6001097452544758,
+        "ndcg_queries": 5,
+        "queries": 5,
+        "recall": 0.2691375291375292,
+        "recall_queries": 5,
+        "segment": "short",
+        "variant": "overlap"
+      },
+      {
+        "dimension": "overall",
+        "ndcg": 0.5633051860231775,
+        "ndcg_queries": 180,
+        "queries": 180,
+        "recall": 0.3796698577621314,
+        "recall_queries": 180,
+        "segment": "all",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.5323806769839211,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.49507081553452525,
+        "recall_queries": 60,
+        "segment": "en",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.5314469001136463,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.26827315964549836,
+        "recall_queries": 60,
+        "segment": "es",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "language",
+        "ndcg": 0.6260879809719652,
+        "ndcg_queries": 60,
+        "queries": 60,
+        "recall": 0.3756655981063703,
+        "recall_queries": 60,
+        "segment": "ja",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.5620889611267146,
+        "ndcg_queries": 175,
+        "queries": 175,
+        "recall": 0.38282792429426293,
+        "recall_queries": 175,
+        "segment": "long",
+        "variant": "weighted"
+      },
+      {
+        "dimension": "category",
+        "ndcg": 0.6058730573993787,
+        "ndcg_queries": 5,
+        "queries": 5,
+        "recall": 0.2691375291375292,
+        "recall_queries": 5,
+        "segment": "short",
+        "variant": "weighted"
+      }
+    ],
+    "represented_products": 2376,
+    "source": "Amazon ESCI test judgments"
+  }
+}

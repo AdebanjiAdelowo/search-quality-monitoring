@@ -8,6 +8,8 @@ SQM_HOST_DATA=$(mktemp -d "$PWD/data/compose-smoke.XXXXXX")
 SQM_AIRFLOW_PORT=${SQM_AIRFLOW_PORT:-18080}
 SQM_API_PORT=${SQM_API_PORT:-18000}
 SQM_DASHBOARD_PORT=${SQM_DASHBOARD_PORT:-18501}
+SQM_RETRY_SECONDS=${SQM_RETRY_SECONDS:-30}
+export SQM_RETRY_SECONDS
 export SQM_HOST_DATA SQM_AIRFLOW_PORT SQM_API_PORT SQM_DASHBOARD_PORT
 mkdir -p "$SQM_HOST_DATA/esci"
 for input in examples.parquet products_projection.parquet products.parquet; do
@@ -70,4 +72,6 @@ if (root / "esci" / "examples.parquet").is_file():
     assert report["relevance"]["rankings"][0]["queries"] == 180
 print("Verified ARM64 Compose services and the Spark DAG report")
 PY
+python3 scripts/scheduler_recovery.py --project "$project" --data "$SQM_HOST_DATA" \
+    --day "$day" --out evidence/reliability.json
 printf 'Smoke artifacts saved under %s\n' "$SQM_HOST_DATA"

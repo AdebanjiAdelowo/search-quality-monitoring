@@ -1,0 +1,132 @@
+{
+  "checks": {
+    "all_tasks_succeeded": true,
+    "assignments_unchanged": true,
+    "downstream_blocked": true,
+    "event_count_unchanged": true,
+    "last_good_files_preserved": true,
+    "report_identical": true,
+    "same_run_reused": true,
+    "scheduler_retried": true
+  },
+  "day": "2025-01-08",
+  "fault": "truncated Parquet input",
+  "report_sha256": "4a0ccf14cf222619238187ad3babc7f09a88cc3ada27be37e23dd10e816ef6a3",
+  "source": "synthetic",
+  "timeline": [
+    {
+      "event": "published",
+      "open_backfills": 0,
+      "runs": {
+        "backfill__2025-01-09T00:00:00+00:00": "success"
+      },
+      "seconds": 6.5,
+      "tasks": {
+        "aggregate": [
+          "success",
+          1
+        ],
+        "drift": [
+          "success",
+          1
+        ],
+        "evaluate": [
+          "success",
+          1
+        ],
+        "experiments": [
+          "success",
+          1
+        ],
+        "ingest": [
+          "success",
+          1
+        ],
+        "report": [
+          "success",
+          1
+        ],
+        "validate": [
+          "success",
+          1
+        ]
+      }
+    },
+    {
+      "event": "ingest_failed",
+      "open_backfills": 1,
+      "runs": {
+        "backfill__2025-01-09T00:00:00+00:00": "running"
+      },
+      "seconds": 12.3,
+      "tasks": {
+        "aggregate": [
+          null,
+          1
+        ],
+        "drift": [
+          null,
+          1
+        ],
+        "evaluate": [
+          null,
+          1
+        ],
+        "experiments": [
+          null,
+          1
+        ],
+        "ingest": [
+          "up_for_retry",
+          2
+        ],
+        "report": [
+          null,
+          1
+        ],
+        "validate": [
+          null,
+          1
+        ]
+      }
+    },
+    {
+      "event": "recovered",
+      "open_backfills": 1,
+      "runs": {
+        "backfill__2025-01-09T00:00:00+00:00": "success"
+      },
+      "seconds": 100.8,
+      "tasks": {
+        "aggregate": [
+          "success",
+          2
+        ],
+        "drift": [
+          "success",
+          2
+        ],
+        "evaluate": [
+          "success",
+          2
+        ],
+        "experiments": [
+          "success",
+          2
+        ],
+        "ingest": [
+          "success",
+          3
+        ],
+        "report": [
+          "success",
+          2
+        ],
+        "validate": [
+          "success",
+          2
+        ]
+      }
+    }
+  ]
+}
